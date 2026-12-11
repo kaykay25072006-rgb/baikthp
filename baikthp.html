@@ -1,0 +1,1001 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicCare - Hệ thống đặt lịch khám bệnh</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f6f6;
+    color: #263b46;
+}
+
+header {
+    background: #126f70;
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 {
+    font-size: 25px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+nav button {
+    background: transparent;
+    color: white;
+    border: 1px solid transparent;
+    padding: 10px 13px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+nav button:hover,
+nav button.active {
+    background: white;
+    color: #126f70;
+}
+
+.hero {
+    background: linear-gradient(120deg, #126f70, #45aaa0);
+    color: white;
+    text-align: center;
+    padding: 55px 15px;
+}
+
+.hero h1 {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #00000010;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h2.title {
+    color: #126f70;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+form {
+    display: grid;
+    gap: 12px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd9d8;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #45aaa0;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.btn {
+    padding: 13px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    background: #168b83;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #105f5b;
+}
+
+.btn-red {
+    background: #dc5555;
+}
+
+.btn-blue {
+    background: #2678bd;
+}
+
+.info-box {
+    background: #e9f6f3;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    width: 100%;
+    max-width: 420px;
+}
+
+.modal-content h2 {
+    color: #168b83;
+    margin-bottom: 15px;
+}
+
+.modal-content h3 {
+    color: #126f70;
+    margin: 18px;
+    font-size: 22px;
+}
+
+.search-area {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 13px 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+    font-size: 13px;
+}
+
+th {
+    background: #168b83;
+    color: white;
+}
+
+td select {
+    min-width: 140px;
+    padding: 8px;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 8px;
+    background: #e9f6f3;
+    line-height: 2;
+    display: none;
+}
+
+.result.show {
+    display: block;
+}
+
+.portal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.portal-card {
+    padding: 22px;
+    background: #f5faf9;
+    border: 1px solid #dcebe8;
+    border-radius: 10px;
+    line-height: 1.9;
+}
+
+.portal-card h3 {
+    color: #126f70;
+    margin-bottom: 10px;
+}
+
+footer {
+    background: #126f70;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    line-height: 2;
+}
+
+.student {
+    font-size: 13px;
+    color: #d8efec;
+    margin-top: 10px;
+}
+
+@media(max-width:700px) {
+    header {
+        flex-direction: column;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 26px;
+    }
+
+    .container {
+        margin: 18px 10px;
+        padding: 18px;
+    }
+
+    .portal-grid,
+    .search-area {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>✚ ClinicCare</h2>
+
+    <nav>
+        <button class="active" onclick="showPage('booking',this)">
+            Đặt lịch khám
+        </button>
+
+        <button onclick="showPage('admin',this)">
+            Quản lý lịch
+        </button>
+
+        <button onclick="showPage('portal',this)">
+            Cổng bệnh nhân
+        </button>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Chăm sóc sức khỏe của bạn</h1>
+    <p>Hệ thống đặt lịch khám bệnh trực tuyến ClinicCare</p>
+    <p>Đặt lịch nhanh chóng - Tra cứu dễ dàng - Chăm sóc tận tâm</p>
+</section>
+
+<!-- GIAO DIỆN 1: ĐẶT LỊCH -->
+
+<section id="booking" class="page active">
+
+<div class="container">
+
+<h2 class="title">ĐẶT LỊCH KHÁM BỆNH</h2>
+
+<div class="info-box">
+    <b>Chào mừng bạn đến với ClinicCare!</b>
+    <p>Vui lòng điền đầy đủ thông tin để đăng ký lịch khám.</p>
+</div>
+
+<form id="bookingForm">
+
+    <label>Họ tên bệnh nhân *</label>
+    <input type="text" id="name"
+           placeholder="Nhập họ và tên"
+           required>
+
+    <label>Số điện thoại *</label>
+    <input type="tel" id="phone"
+           placeholder="Ví dụ: 0912345678"
+           maxlength="10"
+           pattern="0[0-9]{9}"
+           required>
+
+    <label>Email *</label>
+    <input type="email" id="email"
+           placeholder="Nhập email"
+           required>
+
+    <label>Khoa khám *</label>
+    <select id="department" required>
+        <option value="">-- Chọn khoa khám --</option>
+        <option value="Nội">Khoa Nội</option>
+        <option value="Ngoại">Khoa Ngoại</option>
+        <option value="Nhi">Khoa Nhi</option>
+        <option value="Răng Hàm Mặt">Khoa Răng Hàm Mặt</option>
+    </select>
+
+    <label>Ngày khám *</label>
+    <input type="date" id="date" required>
+
+    <label>Khung giờ khám *</label>
+    <select id="time" required>
+        <option value="">-- Chọn giờ khám --</option>
+        <option>08:00 - 08:30</option>
+        <option>08:30 - 09:00</option>
+        <option>09:00 - 09:30</option>
+        <option>09:30 - 10:00</option>
+        <option>10:00 - 10:30</option>
+        <option>10:30 - 11:00</option>
+        <option>11:00 - 11:30</option>
+        <option>13:30 - 14:00</option>
+        <option>14:00 - 14:30</option>
+        <option>14:30 - 15:00</option>
+        <option>15:00 - 15:30</option>
+        <option>15:30 - 16:00</option>
+        <option>16:00 - 16:30</option>
+        <option>16:30 - 17:00</option>
+    </select>
+
+    <label>Triệu chứng bệnh *</label>
+    <textarea id="symptoms"
+        placeholder="Mô tả triệu chứng của bạn..."
+        required></textarea>
+
+    <button class="btn" type="submit">
+        ĐẶT LỊCH KHÁM
+    </button>
+
+</form>
+</div>
+</section>
+
+
+<!-- GIAO DIỆN 2: QUẢN LÝ -->
+
+<section id="admin" class="page">
+
+<div class="container">
+
+<h2 class="title">QUẢN LÝ LỊCH HẸN</h2>
+
+<div class="search-area">
+
+    <input type="text" id="search"
+    placeholder="Tìm theo mã lịch hoặc số điện thoại">
+
+    <select id="sort">
+        <option value="asc">Ngày khám tăng dần</option>
+        <option value="desc">Ngày khám giảm dần</option>
+    </select>
+
+</div>
+
+<div class="info-box">
+    <b>Hệ thống quản lý lịch khám</b>
+    <p>Tra cứu, sắp xếp và thay đổi trạng thái lịch hẹn.</p>
+    <p id="total">Tổng số lịch hẹn: 0</p>
+</div>
+
+<div class="table-wrap">
+<table>
+
+<thead>
+<tr>
+    <th>Mã lịch hẹn</th>
+    <th>Họ tên</th>
+    <th>Số điện thoại</th>
+    <th>Khoa khám</th>
+    <th>Ngày khám</th>
+    <th>Giờ khám</th>
+    <th>Trạng thái</th>
+</tr>
+</thead>
+
+<tbody id="appointmentList"></tbody>
+
+</table>
+</div>
+
+</div>
+</section>
+
+
+<!-- GIAO DIỆN 3: CỔNG BỆNH NHÂN -->
+
+<section id="portal" class="page">
+
+<div class="container">
+
+<h2 class="title">CỔNG THÔNG TIN BỆNH NHÂN</h2>
+
+<div class="portal-grid">
+
+    <div class="portal-card">
+
+        <h3>Tra cứu lịch hẹn</h3>
+
+        <p>Nhập mã lịch hẹn hoặc số điện thoại đã đăng ký.</p>
+
+        <br>
+
+        <input type="text" id="lookup"
+        placeholder="Nhập mã lịch hoặc số điện thoại">
+
+        <br><br>
+
+        <button class="btn" onclick="searchAppointment()">
+            TRA CỨU LỊCH HẸN
+        </button>
+
+        <div id="lookupResult" class="result"></div>
+
+    </div>
+
+    <div class="portal-card">
+
+        <h3>Hướng dẫn trước khi khám</h3>
+
+        <p>✓ Đến trước giờ khám khoảng 15 phút.</p>
+        <p>✓ Mang theo giấy tờ tùy thân.</p>
+        <p>✓ Chuẩn bị hồ sơ khám bệnh cũ nếu có.</p>
+        <p>✓ Cung cấp thông tin triệu chứng chính xác.</p>
+
+    </div>
+
+    <div class="portal-card">
+
+        <h3>Thời gian làm việc</h3>
+
+        <p><b>Buổi sáng:</b> 08:00 - 11:30</p>
+        <p><b>Buổi chiều:</b> 13:30 - 17:00</p>
+        <p>Thứ 2 đến Thứ 7</p>
+
+    </div>
+
+    <div class="portal-card">
+
+        <h3>Thông tin hệ thống</h3>
+
+        <p>Website: ClinicCare</p>
+        <p>Chức năng: Đặt lịch và quản lý khám bệnh.</p>
+        <p>Phiên bản: 1.0</p>
+
+    </div>
+
+</div>
+</div>
+</section>
+
+
+<!-- MODAL THÔNG BÁO -->
+
+<div class="modal" id="successModal">
+
+<div class="modal-content">
+
+    <h2>✓ ĐẶT LỊCH THÀNH CÔNG</h2>
+
+    <p>Lịch khám của bạn đã được lưu.</p>
+
+    <p>Mã lịch hẹn:</p>
+
+    <h3 id="bookingCode"></h3>
+
+    <button class="btn" onclick="closeModal()">
+        ĐÓNG
+    </button>
+
+</div>
+</div>
+
+
+<footer>
+
+    <h3>✚ ClinicCare</h3>
+
+    <p>Hệ thống quản lý đặt lịch khám bệnh trực tuyến</p>
+
+    <div class="student">
+        Sinh viên: Nguyễn Việt Khang<br>
+        MSSV: 241A010020<br>
+        Mã đề: EG01
+    </div>
+
+    <p>© 2026 ClinicCare - Bài thi kết thúc học phần Lập trình Web</p>
+
+</footer>
+
+
+<script>
+
+// ==============================
+// CHUYỂN ĐỔI GIAO DIỆN
+// ==============================
+
+function showPage(page, button) {
+
+    document.querySelectorAll(".page").forEach(p => {
+        p.classList.remove("active");
+    });
+
+    document.getElementById(page).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    if (page === "admin") {
+        showAppointments();
+    }
+
+    window.scrollTo(0, 0);
+}
+
+
+// ==============================
+// LƯU DỮ LIỆU LOCALSTORAGE
+// ==============================
+
+const KEY = "cliniccare_appointments";
+
+function getData() {
+
+    return JSON.parse(localStorage.getItem(KEY)) || [];
+
+}
+
+function saveData(data) {
+
+    localStorage.setItem(KEY, JSON.stringify(data));
+
+}
+
+
+// ==============================
+// NGÀY KHÁM KHÔNG ĐƯỢC QUÁ KHỨ
+// ==============================
+
+function getToday() {
+
+    let d = new Date();
+
+    d = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+
+    return d.toISOString().split("T")[0];
+
+}
+
+document.getElementById("date").min = getToday();
+
+
+// ==============================
+// TẠO MÃ LỊCH HẸN
+// ==============================
+
+function createCode() {
+
+    let random;
+
+    let code;
+
+    let data = getData();
+
+    do {
+
+        random = Math.floor(1000 + Math.random() * 9000);
+
+        let d = new Date();
+
+        let day = String(d.getDate()).padStart(2, "0");
+
+        let month = String(d.getMonth() + 1).padStart(2, "0");
+
+        let year = d.getFullYear();
+
+        code = `CC-${random}-${day}${month}${year}`;
+
+    } while (data.some(item => item.id === code));
+
+    return code;
+
+}
+
+
+// ==============================
+// ĐẶT LỊCH KHÁM
+// ==============================
+
+document.getElementById("bookingForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    let name = document.getElementById("name").value.trim();
+
+    let phone = document.getElementById("phone").value.trim();
+
+    let email = document.getElementById("email").value.trim();
+
+    let department = document.getElementById("department").value;
+
+    let date = document.getElementById("date").value;
+
+    let time = document.getElementById("time").value;
+
+    let symptoms = document.getElementById("symptoms").value.trim();
+
+
+    // Kiểm tra số điện thoại
+
+    if (!/^0[0-9]{9}$/.test(phone)) {
+
+        showMessage("Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0!");
+
+        return;
+
+    }
+
+
+    // Kiểm tra ngày khám
+
+    if (date < getToday()) {
+
+        showMessage("Không được chọn ngày khám trong quá khứ!");
+
+        return;
+
+    }
+
+
+    // Kiểm tra thời gian khám
+
+    if (!time) {
+
+        showMessage("Vui lòng chọn khung giờ khám!");
+
+        return;
+
+    }
+
+
+    // Tạo lịch hẹn
+
+    let appointment = {
+
+        id: createCode(),
+
+        fullName: name,
+
+        phone: phone,
+
+        email: email,
+
+        department: department,
+
+        visitDate: date,
+
+        visitTime: time,
+
+        symptoms: symptoms,
+
+        status: "Chờ xác nhận"
+
+    };
+
+
+    // Lưu dữ liệu
+
+    let data = getData();
+
+    data.push(appointment);
+
+    saveData(data);
+
+
+    // Hiện modal thành công
+
+    document.getElementById("bookingCode").textContent = appointment.id;
+
+    document.getElementById("successModal").style.display = "flex";
+
+
+    this.reset();
+
+    document.getElementById("date").min = getToday();
+
+});
+
+
+// ==============================
+// THÔNG BÁO LỖI
+// ==============================
+
+function showMessage(message) {
+
+    document.getElementById("bookingCode").textContent = message;
+
+    document.querySelector("#successModal h2").textContent = "THÔNG BÁO";
+
+    document.getElementById("successModal").style.display = "flex";
+
+}
+
+
+// ==============================
+// ĐÓNG MODAL
+// ==============================
+
+function closeModal() {
+
+    document.getElementById("successModal").style.display = "none";
+
+    document.querySelector("#successModal h2").textContent = "✓ ĐẶT LỊCH THÀNH CÔNG";
+
+}
+
+
+// ==============================
+// HIỂN THỊ DANH SÁCH LỊCH HẸN
+// ==============================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(c) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c];
+
+    });
+
+}
+
+function showAppointments() {
+
+    let data = getData();
+
+    let keyword = document.getElementById("search").value.toLowerCase().trim();
+
+    let sort = document.getElementById("sort").value;
+
+
+    // Tìm kiếm
+
+    data = data.filter(item =>
+
+        item.id.toLowerCase().includes(keyword) ||
+
+        item.phone.includes(keyword)
+
+    );
+
+
+    // Sắp xếp
+
+    data.sort((a, b) => {
+
+        return sort === "asc"
+
+        ? a.visitDate.localeCompare(b.visitDate)
+
+        : b.visitDate.localeCompare(a.visitDate);
+
+    });
+
+
+    let html = "";
+
+
+    data.forEach(item => {
+
+        html += `
+
+        <tr>
+
+            <td>${escapeHTML(item.id)}</td>
+
+            <td>${escapeHTML(item.fullName)}</td>
+
+            <td>${escapeHTML(item.phone)}</td>
+
+            <td>${escapeHTML(item.department)}</td>
+
+            <td>${escapeHTML(item.visitDate)}</td>
+
+            <td>${escapeHTML(item.visitTime)}</td>
+
+            <td>
+
+                <select onchange="changeStatus('${escapeHTML(item.id)}',this.value)">
+
+                    <option ${item.status === "Chờ xác nhận" ? "selected" : ""}>Chờ xác nhận</option>
+
+                    <option ${item.status === "Đã xác nhận" ? "selected" : ""}>Đã xác nhận</option>
+
+                    <option ${item.status === "Đã hủy" ? "selected" : ""}>Đã hủy</option>
+
+                </select>
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+
+    if (html === "") {
+
+        html = "<tr><td colspan='7'>Không có lịch hẹn nào!</td></tr>";
+
+    }
+
+
+    document.getElementById("appointmentList").innerHTML = html;
+
+    document.getElementById("total").textContent =
+        "Tổng số lịch hẹn đang hiển thị: " + data.length;
+
+}
+
+
+// ==============================
+// TÌM KIẾM VÀ SẮP XẾP
+// ==============================
+
+document.getElementById("search")
+.addEventListener("input", showAppointments);
+
+document.getElementById("sort")
+.addEventListener("change", showAppointments);
+
+
+// ==============================
+// THAY ĐỔI TRẠNG THÁI
+// ==============================
+
+function changeStatus(id, status) {
+
+    let data = getData();
+
+    let item = data.find(x => x.id === id);
+
+    if (item) {
+
+        item.status = status;
+
+        saveData(data);
+
+        showAppointments();
+
+    }
+
+}
+
+
+// ==============================
+// TRA CỨU LỊCH HẸN BỆNH NHÂN
+// ==============================
+
+function searchAppointment() {
+
+    let keyword = document.getElementById("lookup")
+    .value.trim().toLowerCase();
+
+    let data = getData();
+
+    let result = data.filter(item =>
+
+        item.id.toLowerCase() === keyword ||
+
+        item.phone === keyword
+
+    );
+
+    let output = "";
+
+    if (keyword === "") {
+
+        output = "Vui lòng nhập mã lịch hẹn hoặc số điện thoại!";
+
+    } else if (result.length === 0) {
+
+        output = "Không tìm thấy lịch hẹn!";
+
+    } else {
+
+        result.forEach(item => {
+
+            output += `
+
+            <div>
+
+                <h3>Thông tin lịch khám</h3>
+
+                <p><b>Mã lịch:</b> ${escapeHTML(item.id)}</p>
+
+                <p><b>Họ tên:</b> ${escapeHTML(item.fullName)}</p>
+
+                <p><b>Số điện thoại:</b> ${escapeHTML(item.phone)}</p>
+
+                <p><b>Email:</b> ${escapeHTML(item.email)}</p>
+
+                <p><b>Khoa khám:</b> ${escapeHTML(item.department)}</p>
+
+                <p><b>Ngày khám:</b> ${escapeHTML(item.visitDate)}</p>
+
+                <p><b>Giờ khám:</b> ${escapeHTML(item.visitTime)}</p>
+
+                <p><b>Triệu chứng:</b> ${escapeHTML(item.symptoms)}</p>
+
+                <p><b>Trạng thái:</b> ${escapeHTML(item.status)}</p>
+
+            </div>
+
+            `;
+
+        });
+
+    }
+
+    let box = document.getElementById("lookupResult");
+
+    box.innerHTML = output;
+
+    box.classList.add("show");
+
+}
+
+</script>
+
+</body>
+</html>
